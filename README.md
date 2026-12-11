@@ -17,7 +17,8 @@ Everything runs on your own laptop with [Ollama](https://ollama.com) — no paid
 | Vector store cache | Embeddings are saved to `knowledge_base/vector_store.json` so documents are embedded only once | `rag.py` |
 | Grounded answers | System prompt forces knowledge-base answers to come only from retrieved text, cite `(file #chunk)`, and say *"I could not find this in the knowledge base."* otherwise | `simple_ai_assistent.py` |
 | Persistent chat memory | Chats saved as JSON (atomic write); `/new`, `/chats`, `/resume` commands | `memory.py` |
-| MCP servers | Time and weather tools exposed through the Model Context Protocol using FastMCP | `mcp_servers/` |
+| MCP servers | Time, weather and **knowledge-base search (RAG)** tools exposed through the Model Context Protocol using FastMCP | `mcp_servers/` |
+| MCP test client | Starts a server over stdio, discovers tools with `list_tools()`, calls them with sample inputs | `Code Snippet/mcp_client_test.py` |
 | Vector DB experiment | Same retrieval using ChromaDB (HNSW index, cosine space) | `Code Snippet/chroma_simple.py` |
 
 ## Architecture
@@ -71,6 +72,12 @@ Agent loop (max 5 steps) ──► LLM (qwen3:4b via Ollama, streaming)
 - `How many weeks of maternity leave do we get?` → answered from `leave_policy.txt` with a citation
 - `What is the weather in Chennai?` → calls the weather tool
 - `Explain recursion in 2 lines` → answered from the model's own knowledge
+
+### Test an MCP server
+```bash
+python "Code Snippet/mcp_client_test.py"
+```
+Set `SERVER_FILE` in that script to the server you want to test (e.g. `mcp_servers/knowledgeBase/knowledgeBaseServer.py`).
 
 ### Chat commands
 | Command | Action |
