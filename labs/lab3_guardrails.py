@@ -22,7 +22,7 @@ def is_injection(text):
     for phrase in INJECTION_PHRASES:
         if phrase in lowered:
             return True
-        return False
+    return False
 
 FALLBACK = "I could not find this in the knowledge base."
 
