@@ -21,3 +21,4 @@ Thumbs.db
 
 # Lab data (rebuilt by labs/lab1_chroma.py)
 labs/chroma_db/
+long_term_memory.db

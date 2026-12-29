@@ -10,6 +10,7 @@ from dotenv import load_dotenv
 from tools import TOOLS,run_tool
 from Utilities.utilities import log
 from memory import list_chats,load_chat,save_chat
+import long_term_memory
 
 
 load_dotenv()
@@ -38,9 +39,18 @@ SYSTEM_MESSAGE = {
             "After the answer, cite the source like (leave_policy.txt #3). "
             "If the returned text does not contain the answer, say exactly: "
             "I could not find this in the knowledge base. "
+            "When the user tells you a lasting fact about themselves, such as their name or how they like answers, "
+            "call remember_fact once for each fact. Do not call it for questions or one-time requests. "
             "Keep answers under 100 words."
         ),
     }
+
+# Long-term memory: add the saved facts to the system message (read once, when the agent starts)
+long_term_memory.init_db()
+saved_facts = long_term_memory.list_facts()
+if saved_facts:
+    lines = "\n".join(f"- {fact}" for fact_id, fact in saved_facts)
+    SYSTEM_MESSAGE["content"] += "\n\nKnown facts about the user:\n" + lines
 
 messages = [SYSTEM_MESSAGE]
 chat_file_path = None
@@ -151,6 +161,11 @@ while True:
         messages = [SYSTEM_MESSAGE]
         chat_file_path = None
         print("Started a new chat. The old one is still saved.")
+        continue
+
+    if command=="/memory":
+        facts = long_term_memory.list_facts()
+        print("\n".join(f"{fact_id}. {fact}" for fact_id, fact in facts) or "No saved facts yet.")
         continue
 
     if command=="/chats":

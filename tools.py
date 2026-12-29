@@ -1,6 +1,7 @@
 from datetime import datetime
 import requests
 import json
+import long_term_memory
 from Utilities.utilities import log
 from rag import search
 
@@ -33,6 +34,10 @@ def search_knowledge_base(query):
         block = f"{header}\n{chunkText}"
         blocks.append(block)
     return "\n\n".join(blocks)
+
+def remember_fact(fact):
+    long_term_memory.add_fact(fact)
+    return f"Saved: {fact}"
 
 TOOLS = [
     {
@@ -97,13 +102,33 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "remember_fact",
+            "description": "Saves ONE lasting fact about the user, such as their name or how they like answers (short, detailed). "
+                           "Use it when the user tells you something about themselves that should be remembered in future chats. "
+                           "Do not use it for questions or one-time requests.",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "fact": {
+                        "type": "string",
+                        "description": "The fact as a short sentence, like: User's name is Dhruv.",
+                    }
+                },
+                "required": ["fact"],
+            },
+        },
+    },
 ]
 
 FUNCTION_NAME_TO_FUNCTION_MAP = {
     "get_current_time":get_current_time,
     "get_city_weather":get_city_weather,
     "get_my_city" : get_my_city,
-    "search_knowledge_base":search_knowledge_base
+    "search_knowledge_base":search_knowledge_base,
+    "remember_fact":remember_fact,
 }
 
 def run_tool(tool_call):
